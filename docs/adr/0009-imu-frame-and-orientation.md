@@ -1,8 +1,8 @@
 # ADR 0009: IMU frame, orientation integration and stabilization modes
 
 Status: accepted (2026-09-20), verified on the X5 office and sailing recordings; the X6, the
-X4 Air, the Antigravity A1, the X3 and the ONE R on one recording each; the ONE RS's down
-measured, the rest of its frame assumed
+X4 Air, the Antigravity A1, the X3, the ONE R and the ONE X2 on one recording each; the ONE RS's
+down measured, the rest of its frame assumed
 
 ## Context
 
@@ -63,8 +63,8 @@ axes lie in the camera body, and Insta360 does not document it. Gyroflow keeps a
 
 ## Consequences
 
-Cameras without a measured frame (all but the X5, the X6, the X4 Air, the A1, the X3 and the
-ONE R) stabilize with an unverified frame until a recording is measured; the player must surface
+Cameras without a measured frame (all but the X5, the X6, the X4 Air, the A1, the X3, the ONE R
+and the ONE X2) stabilize with an unverified frame until a recording is measured; the player must surface
 `ImuFrame.isVerified` as a warning and offer `off`, which draws such a camera's body as recorded: a
 guessed frame reads no mounting (ADR 0038). A new camera is measured by adding its recording to the
 ranking and running `pnpm measure`; every test run keeps a cheaper guard, that lock keeps the
@@ -187,3 +187,17 @@ by lens 0's calibrated pose, gives the same arrangement within 1.7 degrees, its 
 correlating with the picture's at 0.998. `ONE_R_IMU_FRAME` is that arrangement, measured: the X5's
 turned a half turn about the lateral axis. It is not the ONE RS's assumed `-y,x,z`; the two names
 stay separate entries. Provisional until a second unit confirms it (ADR 0031).
+
+## On the ONE X2 (2026-12-02)
+
+One ONE X2 recording, a local sample (ADR 0031) written as one file per lens: a walk with the
+camera in the hand, turning throughout. The info record names the camera "Insta360 ONE X2", which
+no entry matched, so it stabilized under the aligned guess, and lock drew its world moving more
+than no stabilization did. The stillness ranking at nine moments of its first minute puts `x,z,-y`,
+the X5's arrangement, first in Chromium and WebKit alike, 24.3 against 28.3 unstabilized and 27.7
+for the next; the aligned guess comes 18th of 24 at 36.2. Against Studio's export of the
+recording, the levelling ranking puts the same arrangement first. `ONE_X2_IMU_FRAME` is that
+arrangement, measured. Held upright, the camera reads "on its left side", where the X3 upright on
+its tripod reads "on its right side": the names are the body frame's (ADR 0038), and `off` draws
+both upright. Studio levels this recording some 5 degrees from where horizon mode does, which the
+frame does not explain. Provisional until a second unit confirms it (ADR 0031).

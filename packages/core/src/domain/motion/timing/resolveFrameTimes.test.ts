@@ -45,6 +45,20 @@ function context(overrides: Partial<FrameTimingContext> = {}): FrameTimingContex
   };
 }
 
+/**
+ * A first frame stamped between two of the office record's entries, which a 60 fps record spaces
+ * about 17 ms apart.
+ */
+const BETWEEN_ENTRIES = microseconds(OFFICE_FIRST_FRAME + 11_000);
+
+/**
+ * Three frames whose first is stamped between two exposure entries, with their track timestamps.
+ */
+function outOfStep(): FrameTimingContext {
+  const clock = new CaptureClock(BETWEEN_ENTRIES, milliseconds(1.6));
+  return context({ clock, frameCount: 3, trackTimestamps: [seconds(0), seconds(0.5), seconds(1)] });
+}
+
 describe('resolveFrameTimes with the office exposure record', () => {
   const resolved = resolveOrFail(context(), 'exposure-record');
 
@@ -137,20 +151,17 @@ describe('resolveFrameTimes fallbacks', () => {
     expect(resolved.frameTimes.frameAt(3).videoTime).toBeCloseTo(3 / OFFICE_FPS, 9);
   });
 
-  it("declines an exposure record with no entry stamped at the first frame's capture time", () => {
-    const betweenEntries = microseconds(OFFICE_FIRST_FRAME + 11_000);
-    const clock = new CaptureClock(betweenEntries, milliseconds(1.6));
-    const resolved = resolveOrFail(
-      context({
-        clock,
-        frameCount: 3,
-        trackTimestamps: [seconds(0), seconds(0.5), seconds(1)],
-      }),
-      undefined,
-    );
+  it('times by the track a file that names no source and whose record is out of step with its frames', () => {
+    const resolved = resolveOrFail(outOfStep(), undefined);
+    expect(resolved.source).toBe('track-timestamps');
+    expect(resolved.warnings).toEqual([]);
+    expect(resolved.frameTimes.frameAt(0).captureTime).toBe(BETWEEN_ENTRIES);
+  });
+
+  it('declines, with a warning, an out-of-step record that the camera names as its frame times', () => {
+    const resolved = resolveOrFail(outOfStep(), 'exposure-record');
     expect(resolved.source).toBe('track-timestamps');
     expect(resolved.warnings).toEqual(['exposure-record unavailable']);
-    expect(resolved.frameTimes.frameAt(0).captureTime).toBe(betweenEntries);
   });
 
   it('declines an exposure record with fewer entries than frames', () => {
@@ -193,6 +204,12 @@ describe('planFrameTimes', () => {
     const plan = planFrameTimes(context({ frameCount: 2 }), 'track-timestamps');
     if (!plan.needsTrackTimestamps) throw new Error('the plan should ask for the timestamps');
     expect(plan.resolveWith([seconds(0), seconds(0.25)])?.source).toBe('track-timestamps');
+  });
+
+  it('asks for the track timestamps first when a file names no source and its record is out of step', () => {
+    const plan = planFrameTimes(outOfStep(), undefined);
+    if (!plan.needsTrackTimestamps) throw new Error('the plan should ask for the timestamps');
+    expect(plan.resolveWith([seconds(0), seconds(0.5), seconds(1)])?.warnings).toEqual([]);
   });
 
   it('asks for them when the exposure record cannot answer, and falls back from what they give', () => {

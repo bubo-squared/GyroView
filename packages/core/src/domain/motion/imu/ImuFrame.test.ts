@@ -94,12 +94,12 @@ describe('ImuFrame', () => {
     });
     expect(imuFrameFor({ model: 'Insta360 ONE X2' })).toBe(ONE_X2_IMU_FRAME);
     expect(ONE_X2_IMU_FRAME).toMatchObject({ toBody: X5_IMU_FRAME.toBody, isVerified: true });
-    expect(imuFrameFor({ model: 'Insta360 ONE X' })).toBe(ALIGNED_IMU_FRAME);
     expect(imuFrameFor({ model: undefined }).isVerified).toBe(false);
   });
 
   it('keeps models whose names extend one another apart, each unmeasured until ranked', () => {
     expect(imuFrameFor({ model: 'Insta360 X4' })).toBe(ALIGNED_IMU_FRAME);
+    expect(imuFrameFor({ model: 'Insta360 ONE X' })).toBe(ALIGNED_IMU_FRAME);
     expect(imuFrameFor({ model: 'Insta360 X5 Air' })).toBe(ALIGNED_IMU_FRAME);
     expect(imuFrameFor({ model: 'Not an Insta360 X5' })).toBe(ALIGNED_IMU_FRAME);
   });

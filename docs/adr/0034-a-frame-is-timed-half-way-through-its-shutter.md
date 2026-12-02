@@ -1,7 +1,8 @@
 # ADR 0034: A frame's gyro time is half way through its shutter, with nothing added for the readout
 
 Status: accepted (2026-10-01), measured on one of our own X5 recordings and one privately shared
-X6 recording; X3 and X4 unmeasured
+X6 recording; X3 and X4 unmeasured; amended (2026-12-02): an exposure record with no entry stamped
+at the first frame does not time the frames
 
 ## Context
 
@@ -84,3 +85,24 @@ added, and 0.032 and 0.062 without it.
 
 The per-row correction is made where a camera's row order is measured: each row is turned by the
 camera's turn between the frame's time, still the middle row's, and the time the row was read.
+
+## Since 2026-12-02: a record with no entry at the first frame
+
+Every recording measured until then names the exposure record as its frame times (`pts_type`)
+and stamps its first frame exactly on one of its entries, the ONE R fixture too. One ONE X2
+recording (ADR 0031) names no source, and its first frame's stamp falls between two entries.
+Timed by the entry after the stamp, as the player took it, the measurement put the world
+stillest 14.1 ± 1.2 ms before the frame's time in Chromium and WebKit alike, several moments at
+the grid's 20 ms edge (15.0 ± 1.6 ms with the grid widened to 60 ms either side, in a one-off
+run). Timed by the video track's own timestamps from the first frame's stamp, it lies at
+−0.6 ± 1.3 ms, and the far field's fast sway under lock falls from 0.62 to 0.30 degrees rms, its
+frame-to-frame step from 1.21 to 0.68 degrees at the 95th percentile.
+
+- The exposure record times the frames only when one of its entries is stamped at the first
+  frame's capture time, to a millisecond, the float layout's stamps being whole milliseconds
+  (`ExposureRecord.indexStampedAt`). Otherwise the track's timestamps time them, as in a file
+  without the record, and the load warns that the record is unavailable (`recording-degraded`).
+- A clip the Insta360 app trimmed starts that many frame durations past the original's first
+  frame when the record stamps no entry there.
+- No recording that names the record changes: each stamps its first frame on an entry, and the
+  measurement finds the same minima on every one of them.

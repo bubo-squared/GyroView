@@ -97,8 +97,9 @@ skydive, a local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 
 rolling shutter's row order on lens 0, lens 1's assumed (ADR 0046), in Chromium and WebKit.
 
 One Insta360 ONE X2 recording (an H.264 `_00_`/`_10_` pair, a walk with the camera in hand, a
-local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 0009), in Chromium and
-WebKit.
+local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 0009), and its frames timed
+by the video track, its exposure record stamping no entry at the first frame (ADR 0034), in
+Chromium and WebKit.
 
 One Insta360 X6 recording in I-Log, and one in standard mode (8K30, 10-bit, local samples,
 ADR 0031): I-Log shown as Studio's I-Log LUT shows it, by a curve and a matrix fitted to Studio's

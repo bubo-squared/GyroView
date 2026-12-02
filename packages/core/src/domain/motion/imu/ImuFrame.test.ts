@@ -7,6 +7,7 @@ import {
   imuFrameFor,
   ONE_R_IMU_FRAME,
   ONE_RS_IMU_FRAME,
+  ONE_X2_IMU_FRAME,
   toBodyFrame,
   X3_IMU_FRAME,
   X4_AIR_IMU_FRAME,
@@ -91,7 +92,9 @@ describe('ImuFrame', () => {
       toBody: [1, 0, 0, 0, 0, -1, 0, 1, 0],
       isVerified: true,
     });
-    expect(imuFrameFor({ model: 'Insta360 ONE X2' })).toBe(ALIGNED_IMU_FRAME);
+    expect(imuFrameFor({ model: 'Insta360 ONE X2' })).toBe(ONE_X2_IMU_FRAME);
+    expect(ONE_X2_IMU_FRAME).toMatchObject({ toBody: X5_IMU_FRAME.toBody, isVerified: true });
+    expect(imuFrameFor({ model: 'Insta360 ONE X' })).toBe(ALIGNED_IMU_FRAME);
     expect(imuFrameFor({ model: undefined }).isVerified).toBe(false);
   });
 

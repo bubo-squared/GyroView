@@ -70,8 +70,12 @@ describe('originOfTrimmedClip', () => {
     expect(originOfTrimmedClip(microseconds(1_033_000), { startFrame: 2 }, timing)).toBe(1_100_000);
   });
 
-  it("counts frame durations from the original's first frame where no entry is stamped at it", () => {
+  it("moves the original's first frame on by the record's spacing where no entry is stamped at it", () => {
     const timing = { exposure: ENTRIES, frameDuration: FRAME_DURATION };
-    expect(originOfTrimmedClip(microseconds(1_020_000), { startFrame: 2 }, timing)).toBe(1_086_667);
+    expect(originOfTrimmedClip(microseconds(1_020_000), { startFrame: 2 }, timing)).toBe(1_087_000);
+    const withoutDuration = { exposure: ENTRIES, frameDuration: undefined };
+    expect(originOfTrimmedClip(microseconds(1_020_000), { startFrame: 2 }, withoutDuration)).toBe(
+      1_087_000,
+    );
   });
 });

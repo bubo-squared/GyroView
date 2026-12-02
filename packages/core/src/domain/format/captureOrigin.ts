@@ -45,11 +45,11 @@ export interface OriginalFrameTiming {
 
 /**
  * The capture-clock time of the first frame of a clip the Insta360 app trimmed, which keeps the
- * original's first-frame stamp: the exposure of the frame the clip was cut at, counted from the
- * original's first encoded frame, or that many frame durations later without an exposure record
- * that times the frames, one with an entry stamped at the original's first frame (ADR 0034). The
- * original's origin where neither can tell, including an exposure record the cut lies past: the
- * app copies the whole record, so only a bad trim record points there.
+ * original's first-frame stamp: the original's first frame moved on by the exposure record's
+ * spacing to the frame the clip was cut at, counted from the original's first encoded frame, or
+ * that many frame durations later without an exposure record. The original's origin where neither
+ * can tell, including an exposure record the cut lies past: the app copies the whole record, so
+ * only a bad trim record points there.
  */
 export function originOfTrimmedClip(
   originalOrigin: Microseconds,
@@ -57,19 +57,27 @@ export function originOfTrimmedClip(
   timing: OriginalFrameTiming,
 ): Microseconds {
   const { exposure, frameDuration } = timing;
-  const firstEntry = exposure?.indexStampedAt(originalOrigin);
-  if (exposure && firstEntry !== undefined) {
-    return exposureAtCut(exposure, firstEntry + trim.startFrame) ?? originalOrigin;
-  }
+  if (exposure) return exposureAtCut(exposure, originalOrigin, trim) ?? originalOrigin;
   if (frameDuration === undefined) return originalOrigin;
   const cutAfter = secondsToMicroseconds(seconds(trim.startFrame * frameDuration));
   return microseconds(Math.round(originalOrigin + cutAfter));
 }
 
 /**
- * The capture time of the entry the clip was cut at; undefined when the exposure record ends
- * before it.
+ * The capture time of the frame the clip was cut at, by the spacing of the record's entries from
+ * the original's first encoded frame to the cut: the cut's own entry where the record stamps the
+ * first frame on an entry, and as far from it as the first frame's stamp is from its entry where
+ * the record is out of step with the frames (ADR 0034). Undefined when the record ends before the
+ * cut.
  */
-function exposureAtCut(exposure: ExposureRecord, cutAt: number): Microseconds | undefined {
-  return cutAt < exposure.length ? exposure.entryAt(cutAt).captureTime : undefined;
+function exposureAtCut(
+  exposure: ExposureRecord,
+  originalOrigin: Microseconds,
+  trim: TrimRecord,
+): Microseconds | undefined {
+  const first = exposure.indexAtOrAfter(originalOrigin);
+  const cutAt = first + trim.startFrame;
+  if (cutAt >= exposure.length) return undefined;
+  const spacing = exposure.entryAt(cutAt).captureTime - exposure.entryAt(first).captureTime;
+  return microseconds(originalOrigin + spacing);
 }

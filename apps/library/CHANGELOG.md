@@ -14,6 +14,22 @@ Fixed (ADR 0009):
   frame, the load no longer warns (`recording-degraded`) that the IMU frame has not been verified
   on a recording, and `off` and `follow` stand the picture as the camera was held (ADR 0038).
 
+Fixed (ADR 0034, amended):
+
+- An Insta360 ONE X2 recording's frames are timed by its video track: its exposure record stamps
+  each frame at another moment than the one it is timed by, and the gyro ran some 14 ms off the
+  frames. Under lock its far field's fast sway halves. The recording's `frameTimeSource` is
+  `'track-timestamps'` where it was `'exposure-record'`, with no warning; a clip of it trimmed in
+  the Insta360 app is timed alike. A recording that names the exposure record as its frame times
+  but stamps no entry at its first frame falls back to the track the same way, with a warning
+  (`recording-degraded`); none has been seen.
+
+Changed:
+
+- `inspectRecording`'s `exposure.firstEncodedFrameEntry` is the entry stamped at the first frame's
+  capture time, `undefined` where none is (a ONE X2's), where it was the first entry at or after
+  that time.
+
 ## 0.10.1 (2026-11-11)
 
 Changed:

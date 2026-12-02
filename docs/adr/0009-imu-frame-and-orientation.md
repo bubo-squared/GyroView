@@ -195,14 +195,15 @@ camera in the hand, turning throughout. The info record names the camera "Insta3
 no entry matched, so it stabilized under the aligned guess, and lock drew its world moving more
 than no stabilization did. The stillness ranking at nine moments of its first minute puts `x,z,-y`,
 the X5's arrangement, first in Chromium and WebKit alike, 24.3 against 28.3 unstabilized and 27.7
-for the next; the aligned guess comes 18th of 24 at 36.2. Against Studio's export of the
-recording, the levelling ranking puts the same arrangement first. `ONE_X2_IMU_FRAME` is that
-arrangement, measured. Held upright, the camera reads "on its left side", where the X3 upright on
-its tripod reads "on its right side": with the X3's arrangement, the ONE X2's lens 0 frame, through
-which the mounting is read (ADR 0038), lies a half turn from the X3's in the camera. `off` draws
-both upright. Horizon mode faces the ONE X2 where Studio's export does (ADR 0039) but for the
-walk's turns: at the three frames aligned, the heading between them runs from −10 to 54 degrees,
-20 the median, as Studio's smoothed heading trails horizon mode's, which follows the camera at
-once; there is no steady offset and no half turn. Studio levels this recording some 5 degrees from
-where horizon mode does, which the frame does not explain. Provisional until a second unit
-confirms it (ADR 0031).
+for the next; the aligned guess comes 18th of 24 at 36.2. The ranking samples the orientation at
+each frame's track time, so the camera's frame times (ADR 0034, amended) do not enter it. Against
+Studio's export of the recording, the levelling ranking puts the same arrangement first.
+`ONE_X2_IMU_FRAME` is that arrangement, measured. Held upright, the camera reads "on its left
+side", where the X3 upright on its tripod reads "on its right side": with the X3's arrangement, the
+ONE X2's lens 0 frame, through which the mounting is read (ADR 0038), lies a half turn from the
+X3's in the camera. `off` draws both upright. Horizon mode faces the ONE X2 where Studio's export
+does (ADR 0039) but for the walk's turns: at the three frames aligned, the heading between them
+runs from −10 to 54 degrees, 20 the median, as Studio's smoothed heading trails horizon mode's,
+which follows the camera at once; there is no steady offset and no half turn. Studio levels this
+recording some 5 degrees from where horizon mode does, which the frame does not explain.
+Provisional until a second unit confirms it (ADR 0031).

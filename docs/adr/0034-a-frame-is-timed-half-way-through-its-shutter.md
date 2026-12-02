@@ -90,19 +90,47 @@ camera's turn between the frame's time, still the middle row's, and the time the
 
 Every recording measured until then names the exposure record as its frame times (`pts_type`)
 and stamps its first frame exactly on one of its entries, the ONE R fixture too. One ONE X2
-recording (ADR 0031) names no source, and its first frame's stamp falls between two entries.
-Timed by the entry after the stamp, as the player took it, the measurement put the world
-stillest 14.1 ± 1.2 ms before the frame's time in Chromium and WebKit alike, several moments at
-the grid's 20 ms edge (15.0 ± 1.6 ms with the grid widened to 60 ms either side, in a one-off
-run). Timed by the video track's own timestamps from the first frame's stamp, it lies at
-−0.6 ± 1.3 ms, and the far field's fast sway under lock falls from 0.62 to 0.30 degrees rms, its
-frame-to-frame step from 1.21 to 0.68 degrees at the 95th percentile.
+recording (ADR 0031) names no source, and its first frame's stamp falls between two entries, the
+next within a millisecond of half the camera's stated readout later: its entries look stamped as
+each frame's last row starts, where the first-frame stamp keeps its middle row's time. Timed by
+the entry after the stamp, as the player took it, the measurement put the world stillest
+14.1 ± 1.2 ms before the frame's time in Chromium and WebKit alike, several moments at the grid's
+20 ms edge (15.0 ± 1.6 ms with the grid widened to 60 ms either side, in a one-off run). Timed by
+the video track's own timestamps from the first frame's stamp, it lies at −0.6 ± 1.3 ms, and the
+far field's fast sway under lock falls from 0.62 to 0.30 degrees rms, its frame-to-frame step
+from 1.21 to 0.68 degrees at the 95th percentile.
 
 - The exposure record times the frames only when one of its entries is stamped at the first
-  frame's capture time, to a millisecond, the float layout's stamps being whole milliseconds
-  (`ExposureRecord.indexStampedAt`). Otherwise the track's timestamps time them, as in a file
-  without the record, and the load warns that the record is unavailable (`recording-degraded`).
-- A clip the Insta360 app trimmed starts that many frame durations past the original's first
-  frame when the record stamps no entry there.
+  frame's capture time, within a millisecond (`ExposureRecord.indexStampedAt`). A file that names
+  no source and whose record is out of step with its frames is timed by the track's timestamps
+  first, without a warning. One that names the record but is out of step falls back to the
+  track's timestamps and warns that the record is unavailable (`recording-degraded`); none has
+  been seen.
+- A clip the Insta360 app trimmed starts at the original's first frame moved on by the record's
+  spacing to the cut: the cut's own entry where the record stamps the first frame, in step with
+  the original's stamp where it does not.
 - No recording that names the record changes: each stamps its first frame on an entry, and the
   measurement finds the same minima on every one of them.
+
+Not measured on the one recording:
+
+- **Half the shutter.** The track's timestamps carry no shutter times, so such a frame's gyro
+  time is its track time, not its capture time plus half its shutter. On this bright recording
+  half the shutter lies inside the measurement's error; at 1/50 s the two would differ by 10 ms.
+- **Drift.** Across the recording the minimum moves about 6 ms earlier every 100 seconds (2.5
+  standard errors), in both browsers and under either timing: a slow drift between the gyro's
+  stamps and the frames that neither corrects. The moments measured span the whole recording, so
+  the mean stands for its middle.
+
+Alternatives considered:
+
+- Re-phasing the record, frame k at its entry less the gap between the first entry and the first
+  frame's stamp: it keeps the capture clock and the shutter times, and this recording cannot tell
+  it from the track's timestamps, both in step within the measurement's error. The track's
+  timestamps are the fallback the player already has; a record stamped at another moment of each
+  frame is better confirmed on a second unit before the player reads it.
+- Choosing by `pts_type` alone: a missing `pts_type` does not prove a record out of step, nor
+  `pts_type` 2 in step. The stamp tests what timing frame k by entry k rests on; `pts_type` only
+  decides whether falling back warns.
+- An offset for the ONE X2 by its model name: the model string would choose a timing no field of
+  the file states, as for the X6.

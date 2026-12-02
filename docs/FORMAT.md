@@ -108,8 +108,7 @@ original's timeline; not read. The capture clock of a trimmed clip starts at the
 first frame moved on by the exposure record's spacing to the clip's first frame
 (`originOfTrimmedClip`), that frame's own entry where the record stamps the original's first frame
 on one; without an exposure record, that many of the track's frame durations past the original's
-first frame. A start the exposure record does not reach is
-taken for a bad trim record and ignored.
+first frame. A start the exposure record does not reach is taken for a bad trim record and ignored.
 
 ## Info record (id 1, format 1 = protobuf)
 

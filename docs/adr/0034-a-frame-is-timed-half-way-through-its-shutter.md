@@ -105,7 +105,9 @@ from 1.21 to 0.68 degrees at the 95th percentile.
   no source and whose record is out of step with its frames is timed by the track's timestamps
   first, without a warning. One that names the record but is out of step falls back to the
   track's timestamps and warns that the record is unavailable (`recording-degraded`); none has
-  been seen.
+  been seen. A file with no exposure record at all still warns, as before: every camera seen
+  writes one, so its absence marks a damaged or unusual file, where an out-of-step record is how
+  a ONE X2 writes it.
 - A clip the Insta360 app trimmed starts at the original's first frame moved on by the record's
   spacing to the cut: the cut's own entry where the record stamps the first frame, in step with
   the original's stamp where it does not.

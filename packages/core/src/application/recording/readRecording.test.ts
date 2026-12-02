@@ -76,7 +76,7 @@ describe('readRecording on synthetic X5 files', () => {
     const clock = await recording.captureClock();
     expect(clock?.firstFrameCaptureTime).toBe(921_751_839);
     expect(clock?.gyroOffset).toBe(1.6);
-    expect(exposure?.indexAtOrAfter(clock?.firstFrameCaptureTime ?? microseconds(0))).toBe(6);
+    expect(exposure?.indexStampedAt(clock?.firstFrameCaptureTime ?? microseconds(0))).toBe(6);
   });
 
   it('starts the clock of a clip trimmed in the Insta360 app at the exposure of the frame it was cut at', async () => {
@@ -248,9 +248,7 @@ describe('readRecording on real trailers from other cameras (insta360py fixtures
     const exposure = await recording.readExposureRecord();
     expect(exposure?.length).toBe(40);
     const clock = await recording.captureClock();
-    expect(exposure?.indexAtOrAfter(clock?.firstFrameCaptureTime ?? microseconds(0))).toBeLessThan(
-      40,
-    );
+    expect(exposure?.indexStampedAt(clock?.firstFrameCaptureTime ?? microseconds(0))).toBeDefined();
   });
 
   it('reads the X5 file: inst-wrapped indexed trailer without layout hints', async () => {

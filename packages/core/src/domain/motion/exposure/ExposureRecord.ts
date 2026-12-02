@@ -11,10 +11,12 @@ import {
 } from '../../../shared/units/time';
 
 /**
- * How near a time an entry must be stamped to be stamped at it: the coarsest stamps a record
- * holds are whole milliseconds, those of a camera with the float gyro layout.
+ * How far an entry's stamp may lie from a time and still be stamped at it. Every recording that
+ * names the record as its frame times stamps its first frame exactly on an entry (ADR 0034); a
+ * millisecond allows a camera that stamps whole milliseconds to round one instant apart in two
+ * records, and lies far below the shortest frame interval.
  */
-const STAMP_RESOLUTION = millisecondsToMicroseconds(milliseconds(1));
+const STAMP_TOLERANCE = millisecondsToMicroseconds(milliseconds(1));
 
 export interface ExposureEntry {
   readonly captureTime: Microseconds;
@@ -64,15 +66,15 @@ export class ExposureRecord {
   }
 
   /**
-   * Index of the entry stamped at `captureTime`, to the stamps' resolution; undefined when the
-   * time falls between entries.
+   * Index of the entry stamped at `captureTime`, within a millisecond; undefined when the time
+   * falls between entries.
    */
   public indexStampedAt(captureTime: Microseconds): number | undefined {
-    const index = this.indexAtOrAfter(microseconds(captureTime - STAMP_RESOLUTION));
-    const stamp = this.captureTimeStore[index];
-    return stamp !== undefined && Math.abs(stamp - captureTime) < STAMP_RESOLUTION
-      ? index
-      : undefined;
+    const next = this.indexAtOrAfter(captureTime);
+    return [next, next - 1].find(
+      (index) =>
+        Math.abs((this.captureTimeStore[index] ?? Infinity) - captureTime) <= STAMP_TOLERANCE,
+    );
   }
 
   /**

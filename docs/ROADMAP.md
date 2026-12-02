@@ -125,9 +125,9 @@ plain and LUT exports of one stitch (ADR 0047), in Chromium and WebKit.
 - **A ONE R recording that can be shared**: to confirm its IMU frame (ADR 0009) and its rolling
   shutter's row order, lens 1's on its own (ADR 0046); both rest on one unit's recording.
 - **A second ONE X2, and a ONE X2 recording at a long shutter**: to confirm its IMU frame
-  (ADR 0009) and its frames timed by the track (ADR 0034), and to measure what one bright
-  recording cannot: half the shutter in a frame's gyro time, and the drift between its gyro and
-  its frames.
+  (ADR 0009) and its frames timed by the track (ADR 0034), to measure half the shutter in a
+  frame's gyro time, which one bright recording cannot, and to confirm and correct the drift
+  between its gyro and its frames.
 - **Another X6 I-Log recording, of another scene, and I-Log of other cameras**: each with
   Studio's exports of one stitch, plain and with its LUT, to score the X6's fitted LUT on a scene
   it was not fitted to and to fit another camera's (ADR 0047); I-Log of other cameras is drawn as
@@ -168,6 +168,9 @@ plain and LUT exports of one stitch (ADR 0047), in Chromium and WebKit.
   degrees; its IMU frame is assumed past its down (ADR 0009).
 - The ONE X2's horizon stands some 5 degrees from Studio's on its one recording, under its
   measured IMU frame; the cause is not known (ADR 0009).
+- The ONE X2's gyro drifts against its frames on its one recording, about 6 ms every 100
+  seconds, uncorrected: some 18 ms either side of a ten-minute recording's middle, about half a
+  frame at 30 fps (ADR 0034).
 - HDR is shown as SDR: HLG through Insta360 Studio's curve, fitted to its pixels; PQ is drawn
   as recorded, with a warning. The 10 bits reach the shader as 8.
 - I-Log is shown as Studio's LUT shows it on the X6 alone, its LUT fitted to one recording of one

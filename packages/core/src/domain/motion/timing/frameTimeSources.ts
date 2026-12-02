@@ -10,8 +10,8 @@ type FrameTimeSource = (context: FrameTimingContext) => FrameTimes | undefined;
 /**
  * Preferred source: the exposure record holds one entry per captured frame; entries before the
  * first encoded frame are pre-roll and are skipped. A record with no entry stamped at the first
- * frame's capture time times other moments than the frames, as the ONE X2's does, and is not
- * used (ADR 0034).
+ * frame's capture time stamps each frame at another moment than the one it is timed by, as the
+ * ONE X2's does, and is not used (ADR 0034).
  */
 function fromExposureRecord(context: FrameTimingContext): FrameTimes | undefined {
   const { exposureRecord, clock, frameCount } = context;

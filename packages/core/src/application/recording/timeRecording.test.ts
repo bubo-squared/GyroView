@@ -30,6 +30,12 @@ class CountingTrack extends FakeVideoTrack {
 const OFFICE_FIRST_FRAME_STAMP = 921_751_839;
 
 /**
+ * How far past the office record's first-frame entry a stamp falls between two entries, which a
+ * 60 fps record spaces about 17 ms apart.
+ */
+const BETWEEN_ENTRIES_US = 11_000;
+
+/**
  * A track whose sample table gives no timestamps to time its frames by.
  */
 class UntimedTrack extends FakeVideoTrack {
@@ -85,6 +91,25 @@ describe('timeRecording', () => {
       const timing = await timeRecording(await officeRecording({ info }), track);
       expect(timing.frameTimeSource).toBe(expectedSource);
       expect(track.sampleTimestampCalls).toBe(expectedWalks);
+    },
+  );
+
+  it.each([
+    [undefined, []],
+    [PtsType.ExposureRecord, ['exposure-record unavailable']],
+  ] as const)(
+    'times by the track a recording whose exposure record is out of step with its frames (pts_type %s)',
+    async (ptsType, expectedWarnings) => {
+      const track = trackOf(10);
+      const info = minimalInfoRecord({
+        model: 'Insta360 X5',
+        firstFrameTimestamp: OFFICE_FIRST_FRAME_STAMP + BETWEEN_ENTRIES_US,
+        ...(ptsType !== undefined && { ptsType }),
+      });
+      const timing = await timeRecording(await officeRecording({ info }), track);
+      expect(timing.frameTimeSource).toBe('track-timestamps');
+      expect(timing.warnings).toEqual(expectedWarnings);
+      expect(track.sampleTimestampCalls).toBe(1);
     },
   );
 

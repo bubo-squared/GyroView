@@ -30,7 +30,7 @@ export function resolveFrameTimes(
   preferred: FrameTimeSourceName | undefined,
 ): ResolvedFrameTimes | undefined {
   const warnings: string[] = [];
-  for (const source of orderFor(preferred)) {
+  for (const source of orderFor(preferred, context)) {
     const frameTimes = FRAME_TIME_SOURCES[source](context);
     if (frameTimes) return { frameTimes, source, warnings };
     warnings.push(`${source} unavailable`);
@@ -59,7 +59,7 @@ export function planFrameTimes(
   preferred: FrameTimeSourceName | undefined,
 ): FrameTimesPlan {
   const warnings: string[] = [];
-  for (const source of orderFor(preferred)) {
+  for (const source of orderFor(preferred, context)) {
     if (source === 'track-timestamps') {
       return {
         needsTrackTimestamps: true,
@@ -75,6 +75,28 @@ export function planFrameTimes(
   return { needsTrackTimestamps: false, resolved: undefined };
 }
 
-function orderFor(preferred: FrameTimeSourceName | undefined): readonly FrameTimeSourceName[] {
-  return preferred === 'track-timestamps' ? TRACK_TIMESTAMPS_FIRST : EXPOSURE_FIRST;
+/**
+ * The camera's order where it names its source. A file that names none is timed by its exposure
+ * record first, unless the record is out of step with the frames: then by the track's timestamps,
+ * which time such a file's frames, without a warning (ADR 0034).
+ */
+function orderFor(
+  preferred: FrameTimeSourceName | undefined,
+  timing: Pick<FrameTimingContext, 'exposureRecord' | 'clock'>,
+): readonly FrameTimeSourceName[] {
+  const source = preferred ?? (isOutOfStep(timing) ? 'track-timestamps' : 'exposure-record');
+  return source === 'track-timestamps' ? TRACK_TIMESTAMPS_FIRST : EXPOSURE_FIRST;
+}
+
+/**
+ * An exposure record with no entry stamped at the first frame's capture time.
+ */
+function isOutOfStep({
+  exposureRecord,
+  clock,
+}: Pick<FrameTimingContext, 'exposureRecord' | 'clock'>): boolean {
+  return (
+    exposureRecord !== undefined &&
+    exposureRecord.indexStampedAt(clock.firstFrameCaptureTime) === undefined
+  );
 }

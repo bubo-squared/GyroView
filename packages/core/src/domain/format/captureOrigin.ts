@@ -57,7 +57,7 @@ export function originOfTrimmedClip(
   timing: OriginalFrameTiming,
 ): Microseconds {
   const { exposure, frameDuration } = timing;
-  if (exposure) return exposureAtCut(exposure, originalOrigin, trim) ?? originalOrigin;
+  if (exposure) return originAtCut(exposure, originalOrigin, trim) ?? originalOrigin;
   if (frameDuration === undefined) return originalOrigin;
   const cutAfter = secondsToMicroseconds(seconds(trim.startFrame * frameDuration));
   return microseconds(Math.round(originalOrigin + cutAfter));
@@ -70,7 +70,7 @@ export function originOfTrimmedClip(
  * the record is out of step with the frames (ADR 0034). Undefined when the record ends before the
  * cut.
  */
-function exposureAtCut(
+function originAtCut(
   exposure: ExposureRecord,
   originalOrigin: Microseconds,
   trim: TrimRecord,

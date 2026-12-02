@@ -26,8 +26,8 @@ Nothing is uploaded, and there is nothing to install or embed.
 
 Verified on Insta360 X5 recordings and one recording each of the X3, X4 Air, X6, ONE X2, ONE R,
 ONE RS and Antigravity A1; other cameras' format variants are implemented from documentation and
-covered by synthetic fixtures. [The roadmap](docs/ROADMAP.md) says exactly what is verified, what is waiting
-on real files or devices, and what could come next.
+covered by synthetic fixtures. [The roadmap](docs/ROADMAP.md) says exactly what is verified, what
+is waiting on real files or devices, and what could come next.
 
 ## Using the player
 

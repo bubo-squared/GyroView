@@ -63,14 +63,14 @@ axes lie in the camera body, and Insta360 does not document it. Gyroflow keeps a
 
 ## Consequences
 
-Cameras without a measured frame (all but the X5, the X6, the X4 Air, the A1, the X3, the ONE R
-and the ONE X2) stabilize with an unverified frame until a recording is measured; the player must surface
-`ImuFrame.isVerified` as a warning and offer `off`, which draws such a camera's body as recorded: a
-guessed frame reads no mounting (ADR 0038). A new camera is measured by adding its recording to the
-ranking and running `pnpm measure`; every test run keeps a cheaper guard, that lock keeps the
-sailing recording's world stiller than no stabilization. The residual motion in lock mode on the
-sailing recording comes from the boat and people moving and from the accelerometer sensing the
-boat's acceleration; the horizon itself stays level.
+Cameras without a measured frame (all but the X5, the X6, the X4 Air, the A1, the X3, the ONE R and
+the ONE X2) stabilize with an unverified frame until a recording is measured; the player must
+surface `ImuFrame.isVerified` as a warning and offer `off`, which draws such a camera's body as
+recorded: a guessed frame reads no mounting (ADR 0038). A new camera is measured by adding its
+recording to the ranking and running `pnpm measure`; every test run keeps a cheaper guard, that lock
+keeps the sailing recording's world stiller than no stabilization. The residual motion in lock mode
+on the sailing recording comes from the boat and people moving and from the accelerometer sensing
+the boat's acceleration; the horizon itself stays level.
 
 ## On the X6 (2026-09-30)
 
@@ -198,6 +198,9 @@ the X5's arrangement, first in Chromium and WebKit alike, 24.3 against 28.3 unst
 for the next; the aligned guess comes 18th of 24 at 36.2. Against Studio's export of the
 recording, the levelling ranking puts the same arrangement first. `ONE_X2_IMU_FRAME` is that
 arrangement, measured. Held upright, the camera reads "on its left side", where the X3 upright on
-its tripod reads "on its right side": the names are the body frame's (ADR 0038), and `off` draws
-both upright. Studio levels this recording some 5 degrees from where horizon mode does, which the
-frame does not explain. Provisional until a second unit confirms it (ADR 0031).
+its tripod reads "on its right side": with the X3's arrangement, the ONE X2's lens 0 frame, through
+which the mounting is read (ADR 0038), lies turned against the X3's in the camera. `off` draws
+both upright, and horizon mode centres the ONE X2 within some 20 degrees (the median) of where
+Studio's export does (ADR 0039). Studio levels this recording some 5 degrees from where horizon
+mode does, which the frame does not explain. Provisional until a second unit confirms it (ADR
+0031).

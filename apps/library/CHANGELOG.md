@@ -9,7 +9,7 @@ Fixed (ADR 0009):
 
 - An Insta360 ONE X2 recording is stabilized about the right axes: its IMU frame is measured. Its
   info record names it "Insta360 ONE X2", which no entry matched, so it was stabilized under the
-  aligned guess, and lock and horizon shook its picture more than leaving it alone. The `ready`
+  aligned guess, and lock moved its picture more than leaving it alone did. The `ready`
   event's `imuFrame` is `{ name: 'ONE X2', isVerified: true }` where it was the unverified aligned
   frame, the load no longer warns (`recording-degraded`) that the IMU frame has not been verified
   on a recording, and `off` and `follow` stand the picture as the camera was held (ADR 0038).

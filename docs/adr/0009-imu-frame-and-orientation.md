@@ -199,8 +199,10 @@ for the next; the aligned guess comes 18th of 24 at 36.2. Against Studio's expor
 recording, the levelling ranking puts the same arrangement first. `ONE_X2_IMU_FRAME` is that
 arrangement, measured. Held upright, the camera reads "on its left side", where the X3 upright on
 its tripod reads "on its right side": with the X3's arrangement, the ONE X2's lens 0 frame, through
-which the mounting is read (ADR 0038), lies turned against the X3's in the camera. `off` draws
-both upright, and horizon mode centres the ONE X2 within some 20 degrees (the median) of where
-Studio's export does (ADR 0039). Studio levels this recording some 5 degrees from where horizon
-mode does, which the frame does not explain. Provisional until a second unit confirms it (ADR
-0031).
+which the mounting is read (ADR 0038), lies a half turn from the X3's in the camera. `off` draws
+both upright. Horizon mode faces the ONE X2 where Studio's export does (ADR 0039) but for the
+walk's turns: at the three frames aligned, the heading between them runs from −10 to 54 degrees,
+20 the median, as Studio's smoothed heading trails horizon mode's, which follows the camera at
+once; there is no steady offset and no half turn. Studio levels this recording some 5 degrees from
+where horizon mode does, which the frame does not explain. Provisional until a second unit
+confirms it (ADR 0031).

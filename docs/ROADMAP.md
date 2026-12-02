@@ -124,6 +124,10 @@ plain and LUT exports of one stitch (ADR 0047), in Chromium and WebKit.
   stood still cannot tell the four quarter turns about its down apart.
 - **A ONE R recording that can be shared**: to confirm its IMU frame (ADR 0009) and its rolling
   shutter's row order, lens 1's on its own (ADR 0046); both rest on one unit's recording.
+- **A second ONE X2, and a ONE X2 recording at a long shutter**: to confirm its IMU frame
+  (ADR 0009) and its frames timed by the track (ADR 0034), and to measure what one bright
+  recording cannot: half the shutter in a frame's gyro time, and the drift between its gyro and
+  its frames.
 - **Another X6 I-Log recording, of another scene, and I-Log of other cameras**: each with
   Studio's exports of one stitch, plain and with its LUT, to score the X6's fitted LUT on a scene
   it was not fitted to and to fit another camera's (ADR 0047); I-Log of other cameras is drawn as

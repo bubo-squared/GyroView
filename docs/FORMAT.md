@@ -104,9 +104,11 @@ index, zeros. The index is the original's frame, counted from its first encoded 
 the clip's first frame, as matched against the original's frames by content on two ONE R clips.
 Record 0x80 holds about 16 bytes per frame of the clip and begins with the same start as a
 float64 in milliseconds at the clip's frame rate; it looks like a per-frame map back to the
-original's timeline; not read. The capture clock of a trimmed clip starts at the exposure entry
-of its first frame (`originOfTrimmedClip`); without an exposure record that stamps an entry at
-the original's first frame, that many of the track's frame durations past it. A start the exposure record does not reach is
+original's timeline; not read. The capture clock of a trimmed clip starts at the original's
+first frame moved on by the exposure record's spacing to the clip's first frame
+(`originOfTrimmedClip`), that frame's own entry where the record stamps the original's first frame
+on one; without an exposure record, that many of the track's frame durations past the original's
+first frame. A start the exposure record does not reach is
 taken for a bad trim record and ignored.
 
 ## Info record (id 1, format 1 = protobuf)
@@ -148,9 +150,10 @@ in the gyro layout's unit (microseconds raw, milliseconds float). Entries
 begin a few frames before `first_frame_timestamp` (six on the office file) and end a few after
 the last encoded frame. Frame k of the video is entry `indexStampedAt(first_frame_timestamp) + k`,
 offset by the trim record's start frame on a clip the Insta360 app trimmed, where an entry is
-stamped at `first_frame_timestamp`, as on every recording that names the record its frame times
-(`pts_type` 2). A ONE X2 recording names no source and stamps its first frame between two
-entries; its record does not time its frames, the video track's timestamps do (ADR 0034).
+stamped at `first_frame_timestamp`, as on every recording seen that names the record its frame
+times (`pts_type` 2). A ONE X2 recording names no source and stamps its first frame between two
+entries, the next about half its readout later; its record does not time its frames, the video
+track's timestamps do (ADR 0034).
 
 ## Capture clock
 

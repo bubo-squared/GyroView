@@ -22,17 +22,19 @@ describe('ExposureRecord', () => {
     expect(record.indexAtOrAfter(microseconds(401))).toBe(4);
   });
 
-  it('finds the entry stamped at a capture time, to the whole millisecond of the coarsest stamps', () => {
+  it('finds the entry stamped at a capture time, within a millisecond either side', () => {
     const stamped = new ExposureRecord(
       Float64Array.from([1_000_000, 1_033_000, 1_066_000]),
       Float64Array.from([0.002, 0.002, 0.002]),
     );
     expect(stamped.indexStampedAt(microseconds(1_033_000))).toBe(1);
-    expect(stamped.indexStampedAt(microseconds(1_032_001))).toBe(1);
-    expect(stamped.indexStampedAt(microseconds(1_033_999))).toBe(1);
-    expect(stamped.indexStampedAt(microseconds(1_032_000))).toBeUndefined();
-    expect(stamped.indexStampedAt(microseconds(1_034_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(1_032_000))).toBe(1);
+    expect(stamped.indexStampedAt(microseconds(1_034_000))).toBe(1);
+    expect(stamped.indexStampedAt(microseconds(1_031_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(1_035_000))).toBeUndefined();
     expect(stamped.indexStampedAt(microseconds(1_020_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(999_000))).toBe(0);
+    expect(stamped.indexStampedAt(microseconds(1_067_000))).toBe(2);
     expect(stamped.indexStampedAt(microseconds(2_000_000))).toBeUndefined();
   });
 

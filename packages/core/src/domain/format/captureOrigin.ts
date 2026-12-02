@@ -46,9 +46,10 @@ export interface OriginalFrameTiming {
 /**
  * The capture-clock time of the first frame of a clip the Insta360 app trimmed, which keeps the
  * original's first-frame stamp: the exposure of the frame the clip was cut at, counted from the
- * original's first encoded frame, or that many frame durations later without an exposure record.
- * The original's origin where neither can tell, including an exposure record the cut lies past:
- * the app copies the whole record, so only a bad trim record points there.
+ * original's first encoded frame, or that many frame durations later without an exposure record
+ * that times the frames, one with an entry stamped at the original's first frame (ADR 0034). The
+ * original's origin where neither can tell, including an exposure record the cut lies past: the
+ * app copies the whole record, so only a bad trim record points there.
  */
 export function originOfTrimmedClip(
   originalOrigin: Microseconds,
@@ -56,21 +57,19 @@ export function originOfTrimmedClip(
   timing: OriginalFrameTiming,
 ): Microseconds {
   const { exposure, frameDuration } = timing;
-  if (exposure) return exposureAtCut(exposure, originalOrigin, trim) ?? originalOrigin;
+  const firstEntry = exposure?.indexStampedAt(originalOrigin);
+  if (exposure && firstEntry !== undefined) {
+    return exposureAtCut(exposure, firstEntry + trim.startFrame) ?? originalOrigin;
+  }
   if (frameDuration === undefined) return originalOrigin;
   const cutAfter = secondsToMicroseconds(seconds(trim.startFrame * frameDuration));
   return microseconds(Math.round(originalOrigin + cutAfter));
 }
 
 /**
- * The capture time of the frame the clip was cut at; undefined when the exposure record ends
+ * The capture time of the entry the clip was cut at; undefined when the exposure record ends
  * before it.
  */
-function exposureAtCut(
-  exposure: ExposureRecord,
-  originalOrigin: Microseconds,
-  trim: TrimRecord,
-): Microseconds | undefined {
-  const cutAt = exposure.indexAtOrAfter(originalOrigin) + trim.startFrame;
+function exposureAtCut(exposure: ExposureRecord, cutAt: number): Microseconds | undefined {
   return cutAt < exposure.length ? exposure.entryAt(cutAt).captureTime : undefined;
 }

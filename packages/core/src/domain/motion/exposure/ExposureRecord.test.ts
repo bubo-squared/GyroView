@@ -22,6 +22,20 @@ describe('ExposureRecord', () => {
     expect(record.indexAtOrAfter(microseconds(401))).toBe(4);
   });
 
+  it('finds the entry stamped at a capture time, to the whole millisecond of the coarsest stamps', () => {
+    const stamped = new ExposureRecord(
+      Float64Array.from([1_000_000, 1_033_000, 1_066_000]),
+      Float64Array.from([0.002, 0.002, 0.002]),
+    );
+    expect(stamped.indexStampedAt(microseconds(1_033_000))).toBe(1);
+    expect(stamped.indexStampedAt(microseconds(1_032_001))).toBe(1);
+    expect(stamped.indexStampedAt(microseconds(1_033_999))).toBe(1);
+    expect(stamped.indexStampedAt(microseconds(1_032_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(1_034_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(1_020_000))).toBeUndefined();
+    expect(stamped.indexStampedAt(microseconds(2_000_000))).toBeUndefined();
+  });
+
   it('slices a range of entries into a new record', () => {
     const slice = record.slice(1, 2);
     expect([...slice.captureTimes]).toEqual([200, 300]);

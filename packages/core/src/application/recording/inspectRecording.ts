@@ -151,12 +151,13 @@ async function exposureOf(
 }
 
 /**
- * The exposure entry of the first encoded frame; unknown without a capture clock.
+ * The exposure entry stamped at the first encoded frame; unknown without a capture clock or such
+ * an entry.
  */
 async function firstEncodedFrameEntry(
   exposure: ExposureRecord,
   recording: Recording,
 ): Promise<number | undefined> {
   const clock = await recording.captureClock();
-  return clock === undefined ? undefined : exposure.indexAtOrAfter(clock.firstFrameCaptureTime);
+  return clock === undefined ? undefined : exposure.indexStampedAt(clock.firstFrameCaptureTime);
 }

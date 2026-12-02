@@ -137,6 +137,22 @@ describe('resolveFrameTimes fallbacks', () => {
     expect(resolved.frameTimes.frameAt(3).videoTime).toBeCloseTo(3 / OFFICE_FPS, 9);
   });
 
+  it("declines an exposure record with no entry stamped at the first frame's capture time", () => {
+    const betweenEntries = microseconds(OFFICE_FIRST_FRAME + 11_000);
+    const clock = new CaptureClock(betweenEntries, milliseconds(1.6));
+    const resolved = resolveOrFail(
+      context({
+        clock,
+        frameCount: 3,
+        trackTimestamps: [seconds(0), seconds(0.5), seconds(1)],
+      }),
+      undefined,
+    );
+    expect(resolved.source).toBe('track-timestamps');
+    expect(resolved.warnings).toEqual(['exposure-record unavailable']);
+    expect(resolved.frameTimes.frameAt(0).captureTime).toBe(betweenEntries);
+  });
+
   it('declines an exposure record with fewer entries than frames', () => {
     expect(resolveOrFail(context({ frameCount: 11 }), 'exposure-record').source).toBe('nominal');
   });

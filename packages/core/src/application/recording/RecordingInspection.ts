@@ -90,7 +90,8 @@ export interface ExposureSummary {
   readonly lastCaptureTimeUs: number | undefined;
   readonly meanShutterTimeSeconds: number | undefined;
   /**
-   * Index of the entry that belongs to the first encoded frame, when the info record says.
+   * Index of the entry stamped at the first encoded frame's capture time, when the info record
+   * says when that is and an entry is stamped there.
    */
   readonly firstEncodedFrameEntry: number | undefined;
 }

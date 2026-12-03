@@ -3,7 +3,7 @@
 What changed for a page using the package, newest first. Until 1.0, a minor version may change
 the API.
 
-## Unreleased
+## 0.10.2 (2026-12-03)
 
 Fixed (ADR 0009):
 

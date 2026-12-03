@@ -108,14 +108,24 @@ function onFrame(point: PixelPoint, window: CanvasWindow, frameSize: CanvasSize)
 }
 
 /**
+ * The canvas square of `side` holding `principalPoint`, as the core finds each lens's square.
+ */
+function squareOf(principalPoint: PixelPoint, side: number): CanvasWindow {
+  return { x: Math.floor(principalPoint.x / side) * side, y: 0, width: side, height: side };
+}
+
+/**
  * The info record's sensor window within the lens's canvas square, as ADR 0008 read it.
  */
-function sensorWindowOf(lens: LensStitch, crop: WindowCrop | undefined): CanvasWindow | undefined {
+function sensorWindowOf(
+  square: CanvasWindow,
+  crop: WindowCrop | undefined,
+): CanvasWindow | undefined {
   return crop?.cropWidth === undefined || crop.cropHeight === undefined
     ? undefined
     : {
-        x: lens.window.x + (crop.cropOffsetX ?? 0),
-        y: lens.window.y + (crop.cropOffsetY ?? 0),
+        x: square.x + (crop.cropOffsetX ?? 0),
+        y: square.y + (crop.cropOffsetY ?? 0),
         width: crop.cropWidth,
         height: crop.cropHeight,
       };
@@ -127,7 +137,8 @@ function distance(a: PixelPoint, b: PixelPoint): number {
 
 /**
  * The image circle of one lens frame against the two readings of the canvas window: the core's
- * (the whole square) and the info record's sensor window, which ADR 0008 assumed.
+ * (the whole square, or on the ONE X2 its crop, ADR 0014) and the info record's sensor window
+ * placed in the square, which ADR 0008 assumed.
  */
 export function measureCentre(
   opened: OpenedRecording,
@@ -136,7 +147,8 @@ export function measureCentre(
 ): CentreMeasurement {
   const frame = pair.frames[lens.frameSlot]?.handle;
   if (!frame) throw new Error(`no frame ${lens.frameSlot}`);
-  const calibrated = calibrationOf(opened).lenses.find((c) => c.lensIndex === lens.lensIndex);
+  const calibration = calibrationOf(opened);
+  const calibrated = calibration.lenses.find((c) => c.lensIndex === lens.lensIndex);
   if (!calibrated) throw new Error(`no calibration for lens ${lens.lensIndex}`);
   const { principalPoint } = calibrated.model;
   const frameSize = {
@@ -145,7 +157,8 @@ export function measureCentre(
   };
   const circle = imageCircleOf(frame, lens.region);
   const onCanvasWindow = onFrame(principalPoint, lens.window, frameSize);
-  const sensorWindow = sensorWindowOf(lens, opened.recording.info.windowCrop);
+  const square = squareOf(principalPoint, calibration.canvas.height);
+  const sensorWindow = sensorWindowOf(square, opened.recording.info.windowCrop);
   const onSensorWindow = sensorWindow && onFrame(principalPoint, sensorWindow, frameSize);
   return {
     lensIndex: lens.lensIndex,

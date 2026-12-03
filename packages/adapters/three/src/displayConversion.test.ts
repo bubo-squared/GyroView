@@ -113,6 +113,7 @@ describe('the display conversion', () => {
       calibration: syntheticCalibration(),
       layout: MULTI_TRACK,
       displayConversions: [drawing.conversion, drawing.secondLens ?? drawing.conversion],
+      unscaledCrop: undefined,
     });
     const renderer = ThreeFrameRenderer.create(canvas, setup, { preserveDrawingBuffer: true });
     const frames: DecodedFrame<VideoFrame>[] = [solidFrame(drawing.css), solidFrame(drawing.css)];

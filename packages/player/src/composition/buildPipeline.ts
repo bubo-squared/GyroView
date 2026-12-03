@@ -10,6 +10,7 @@ import {
   seconds,
   stabilizerFor,
   StabilizingFrameSink,
+  unscaledCropOf,
   UPRIGHT_MOUNTING,
   WallClock,
   type DecodePipelineOptions,
@@ -179,6 +180,7 @@ export function stitchingSetupOf(opened: OpenedRecording): StitchingSetup {
     calibration: opened.calibration,
     layout: opened.layout,
     displayConversions: opened.displayConversions,
+    unscaledCrop: unscaledCropOf(opened.recording.info),
   });
 }
 

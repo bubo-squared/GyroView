@@ -168,6 +168,7 @@ describe.each([TEN_BIT, EIGHT_BIT])('uploading a $name HLG frame', (depth) => {
       calibration: syntheticCalibration(),
       layout: MULTI_TRACK,
       displayConversions: shownAsRecorded(MULTI_TRACK),
+      unscaledCrop: undefined,
     });
     const renderer = ThreeFrameRenderer.create(canvas, setup, { preserveDrawingBuffer: true });
     const frames = [frameOf(codes, depth), frameOf(codes, depth)];
@@ -224,6 +225,7 @@ describe("bringing a frame's matrix back to the track's", () => {
       calibration: syntheticCalibration(),
       layout: MULTI_TRACK,
       displayConversions: [recordedAsBt2020, recordedAsBt2020],
+      unscaledCrop: undefined,
     });
     const renderer = ThreeFrameRenderer.create(canvas, setup, { preserveDrawingBuffer: true });
     renderer.setViewMode('raw-lenses');

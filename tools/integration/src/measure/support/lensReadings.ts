@@ -1,6 +1,7 @@
 import {
   buildStitchingSetup,
   CalibrationVersion,
+  unscaledCropOf,
   type CalibrationSet,
   type StitchingSetup,
 } from '@gyroview/core';
@@ -109,5 +110,6 @@ export function setupOf(reading: LensReading, opened: OpenedRecording): Stitchin
     calibration: { ...reading.calibration, radialScale: drawnRadialScaleOf(reading) },
     layout: opened.layout,
     displayConversions: opened.displayConversions.map((conversion) => asRecordedOf(conversion)),
+    unscaledCrop: unscaledCropOf(opened.recording.info),
   });
 }

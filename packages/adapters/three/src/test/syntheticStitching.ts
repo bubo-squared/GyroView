@@ -97,5 +97,10 @@ export function setupAsRecorded(
   layout: LensLayout,
   calibration: CalibrationSet = syntheticCalibration(),
 ): StitchingSetup {
-  return buildStitchingSetup({ calibration, layout, displayConversions: shownAsRecorded(layout) });
+  return buildStitchingSetup({
+    calibration,
+    layout,
+    displayConversions: shownAsRecorded(layout),
+    unscaledCrop: undefined,
+  });
 }

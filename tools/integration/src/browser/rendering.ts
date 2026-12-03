@@ -6,6 +6,7 @@ import {
   QUARTER_TURN,
   rotationIntoBody,
   stabilizerFor,
+  unscaledCropOf,
   type CalibrationSet,
   type FramePair,
   type Matrix3,
@@ -112,6 +113,7 @@ export function setupOf(opened: OpenedRecording): StitchingSetup {
     calibration: calibrationOf(opened),
     layout: opened.layout,
     displayConversions: opened.displayConversions,
+    unscaledCrop: unscaledCropOf(opened.recording.info),
   });
 }
 
@@ -125,6 +127,7 @@ export function recordedSetupOf(opened: OpenedRecording): StitchingSetup {
     calibration: calibrationOf(opened),
     layout: opened.layout,
     displayConversions: opened.displayConversions.map((conversion) => asRecordedOf(conversion)),
+    unscaledCrop: unscaledCropOf(opened.recording.info),
   });
 }
 

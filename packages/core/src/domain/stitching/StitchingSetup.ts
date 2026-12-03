@@ -7,13 +7,22 @@ import { scaledProjection } from '../optics/scaledProjection';
 import type { DisplayConversion } from '../colour/DisplayConversion';
 import { ensureInvariant, GyroViewError } from '../../shared/errors/GyroViewError';
 import type { Matrix3 } from '../../shared/math/Matrix3';
-import type { Rectangle } from '../../shared/math/Rectangle';
+import type { Rectangle, Size } from '../../shared/math/Rectangle';
 import { degrees, degreesToRadians, type Radians } from '../../shared/units/angle';
 
 /**
  * The part of the calibration canvas an encoded frame shows, in canvas pixels.
  */
 export type CanvasWindow = Rectangle<'canvas pixels'>;
+
+/**
+ * The crop of each lens's sensor area that its encoded frame shows at full scale, as the info
+ * record states both, in the record's sensor pixels (`unscaledCropOf`).
+ */
+export interface UnscaledCrop {
+  readonly sensor: Size<'sensor pixels'>;
+  readonly crop: Size<'sensor pixels'>;
+}
 
 /**
  * The angles from a lens's optical axis between which its weight fades from one to zero.
@@ -63,6 +72,11 @@ export interface StitchingInputs {
    * {@link lensFrameOrder}'s order (`displayConversionsOf`).
    */
   readonly displayConversions: readonly DisplayConversion[];
+  /**
+   * The crop the frames show at full scale, where the camera encodes one; undefined where a
+   * frame shows its lens's whole square, scaled (ADR 0014).
+   */
+  readonly unscaledCrop: UnscaledCrop | undefined;
 }
 
 export interface FrameSourceKey {
@@ -113,21 +127,34 @@ export function buildStitchingSetup(inputs: StitchingInputs): StitchingSetup {
     inputs.displayConversions.length === frames.length,
     `${inputs.displayConversions.length} display conversions for ${frames.length} frame sources`,
   );
-  const lenses = layout.sources.map((source) => {
-    const lens = lensOf(calibration, source.lensIndex);
-    const frameSlot = frames.findIndex((key) => isSameSource(key, source));
-    return {
-      lensIndex: source.lensIndex,
-      frameSlot,
-      region: source.region,
-      window: canvasWindowOf(calibration, lens),
-      rotation: lensRotation(lens),
-      projection: scaledProjection(lens.model.projection, calibration.radialScale),
-      halfFieldOfView: lens.model.halfFieldOfView,
-      displayConversion: conversionAt(inputs.displayConversions, frameSlot),
-    };
-  });
-  return { lenses, frameSlotCount: frames.length, feather: DEFAULT_FEATHER };
+  return {
+    lenses: layout.sources.map((source) => lensStitchOf(inputs, frames, source)),
+    frameSlotCount: frames.length,
+    feather: DEFAULT_FEATHER,
+  };
+}
+
+/**
+ * One lens of the setup: the frame it is read from, its window on the canvas, its model posed.
+ */
+function lensStitchOf(
+  inputs: StitchingInputs,
+  frames: readonly FrameSourceKey[],
+  source: LensSource,
+): LensStitch {
+  const { calibration } = inputs;
+  const lens = lensOf(calibration, source.lensIndex);
+  const frameSlot = frames.findIndex((key) => isSameSource(key, source));
+  return {
+    lensIndex: source.lensIndex,
+    frameSlot,
+    region: source.region,
+    window: canvasWindowOf(calibration, lens, inputs.unscaledCrop),
+    rotation: lensRotation(lens),
+    projection: scaledProjection(lens.model.projection, calibration.radialScale),
+    halfFieldOfView: lens.model.halfFieldOfView,
+    displayConversion: conversionAt(inputs.displayConversions, frameSlot),
+  };
 }
 
 function conversionAt(
@@ -153,13 +180,49 @@ function lensOf(calibration: CalibrationSet, lensIndex: number): LensCalibration
 
 /**
  * The canvas holds the lens images side by side in squares of its height; each lens's square is
- * the one holding its principal point, and the encoded frame shows that whole square. The info
- * record's sensor window (5312 of 5376 at offset 0 on the X5) is deliberately not applied: the
- * fisheye image circle sits at the centre of every X5 frame, where the whole square puts the
- * principal point, not 32 canvas pixels off where the window would (ADR 0014).
+ * the one holding its principal point. A frame scaled from its square shows that whole square
+ * (ADR 0014): the X5's crop (5312 of 5376 at offset 0) is not applied, and centred it would differ
+ * from the whole square only by a 1.2 % scale, which the lens angle measured in ADR 0023 carries.
+ * A frame that shows its crop unscaled, as on the ONE X2, shows its own square cropped around the
+ * square's centre (ADR 0014, amended).
  */
-function canvasWindowOf(calibration: CalibrationSet, lens: LensCalibration): CanvasWindow {
+function canvasWindowOf(
+  calibration: CalibrationSet,
+  lens: LensCalibration,
+  unscaledCrop: UnscaledCrop | undefined,
+): CanvasWindow {
   const side = calibration.canvas.height;
   const squareX = Math.floor(lens.model.principalPoint.x / side) * side;
-  return { x: squareX, y: 0, width: side, height: side };
+  const square = { x: squareX, y: 0, width: side, height: side };
+  const crop = canvasCropOf(calibration, unscaledCrop);
+  return crop === undefined ? square : centredCropOf(square, crop);
+}
+
+/**
+ * The crop in canvas pixels, where the record's sensor pixels are the canvas's: where the sensor
+ * area it is stated against is exactly a lens's square, as on the ONE X2. Against any other
+ * sensor size the crop would need a scale nothing has measured, so the frame is read as its
+ * whole square.
+ */
+function canvasCropOf(
+  calibration: CalibrationSet,
+  unscaledCrop: UnscaledCrop | undefined,
+): Size<'canvas pixels'> | undefined {
+  if (unscaledCrop === undefined) return undefined;
+  const side = calibration.canvas.height;
+  const { sensor, crop } = unscaledCrop;
+  const isSquareSized = sensor.width === side && sensor.height === side;
+  return isSquareSized ? { width: crop.width, height: crop.height } : undefined;
+}
+
+/**
+ * `square` cropped to `crop` around its centre.
+ */
+function centredCropOf(square: CanvasWindow, crop: Size<'canvas pixels'>): CanvasWindow {
+  return {
+    x: square.x + (square.width - crop.width) / 2,
+    y: square.y + (square.height - crop.height) / 2,
+    width: crop.width,
+    height: crop.height,
+  };
 }

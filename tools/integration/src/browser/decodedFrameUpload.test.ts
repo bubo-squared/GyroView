@@ -159,6 +159,7 @@ function drawnAt(
     calibration: syntheticCalibration(),
     layout: MULTI_TRACK,
     displayConversions: [conversion, conversion],
+    unscaledCrop: undefined,
   });
   const renderer = ThreeFrameRenderer.create(canvas, setup, { preserveDrawingBuffer: true });
   try {

@@ -48,6 +48,7 @@ export type {
 } from './domain/format/info/RecordingInfo';
 export { detectLensLayout, type LayoutHints } from './domain/format/layout/detectLensLayout';
 export { hevcCodecStringOf } from './domain/format/mp4/hevcCodecString';
+export { unscaledCropOf } from './domain/format/unscaledCrop';
 export {
   FULL_FRAME,
   LEFT_HALF,

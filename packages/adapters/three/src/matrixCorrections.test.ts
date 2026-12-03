@@ -21,6 +21,7 @@ function lensesOf(layout: LensLayout): readonly LensStitch[] {
     calibration: syntheticCalibration(),
     layout,
     displayConversions: Array.from({ length: slots }, () => RECORDED_AS_BT2020),
+    unscaledCrop: undefined,
   }).lenses;
 }
 

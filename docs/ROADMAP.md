@@ -97,9 +97,10 @@ skydive, a local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 
 rolling shutter's row order on lens 0, lens 1's assumed (ADR 0046), in Chromium and WebKit.
 
 One Insta360 ONE X2 recording (an H.264 `_00_`/`_10_` pair, a walk with the camera in hand, a
-local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 0009), and its frames timed
-by the video track, its exposure record stamping no entry at the first frame (ADR 0034), in
-Chromium and WebKit.
+local sample, ADR 0031): its IMU frame by the stillness ranking (ADR 0009), its frames timed
+by the video track, its exposure record stamping no entry at the first frame (ADR 0034), and its
+5.7K lens frames read as the record's crop of each calibration square (ADR 0014), in Chromium and
+WebKit.
 
 One Insta360 X6 recording in I-Log, and one in standard mode (8K30, 10-bit, local samples,
 ADR 0031): I-Log shown as Studio's I-Log LUT shows it, by a curve and a matrix fitted to Studio's
@@ -124,10 +125,11 @@ plain and LUT exports of one stitch (ADR 0047), in Chromium and WebKit.
   stood still cannot tell the four quarter turns about its down apart.
 - **A ONE R recording that can be shared**: to confirm its IMU frame (ADR 0009) and its rolling
   shutter's row order, lens 1's on its own (ADR 0046); both rest on one unit's recording.
-- **A second ONE X2, and a ONE X2 recording at a long shutter**: to confirm its IMU frame
-  (ADR 0009) and its frames timed by the track (ADR 0034), to measure half the shutter in a
-  frame's gyro time, which one bright recording cannot, and to confirm and correct the drift
-  between its gyro and its frames.
+- **A second ONE X2, a ONE X2 recording at a long shutter, and one below 5.7K**: to confirm its
+  IMU frame (ADR 0009) and its frames timed by the track (ADR 0034), to measure half the shutter
+  in a frame's gyro time, which one bright recording cannot, to confirm and correct the drift
+  between its gyro and its frames, to choose the reading of its lenses' yaw, and to read the crop
+  of a mode whose frames are smaller than it (ADR 0014, amended).
 - **Another X6 I-Log recording, of another scene, and I-Log of other cameras**: each with
   Studio's exports of one stitch, plain and with its LUT, to score the X6's fitted LUT on a scene
   it was not fitted to and to fit another camera's (ADR 0047); I-Log of other cameras is drawn as
@@ -167,7 +169,16 @@ plain and LUT exports of one stitch (ADR 0047), in Chromium and WebKit.
   every IMU frame, and not for its calibration strings, whose lens poses agree within 0.15
   degrees; its IMU frame is assumed past its down (ADR 0009).
 - The ONE X2's horizon stands some 5 degrees from Studio's on its one recording, under its
-  measured IMU frame; the cause is not known (ADR 0009).
+  measured IMU frame; the cause is not known (ADR 0009). Measured before its frames were read as
+  their crop (ADR 0014, amended).
+- The ONE X2's lenses meet up to about 3 degrees apart at the seam on its one recording: a scale
+  offset of about 1.7 degrees, about a percent of radius at the shared 96 degrees (ADR 0023), and a
+  tilt of about 1.6, most of which follows the calibration's yaw, whose reading ADR 0025 measured
+  only on lenses mounted at 90 degrees, not at the ONE X2's and ONE RS's 0 and 180 (ADR 0014,
+  amended).
+- A ONE X2 recording below 5.7K, whose lens frames would be smaller than the crop, is read as the
+  whole square, which drew the 5.7K recording's lenses about 5.6 % too large; no such recording
+  has been seen (ADR 0014, amended).
 - The ONE X2's gyro drifts against its frames on its one recording, about 6 ms every 100
   seconds, uncorrected: some 18 ms either side of a ten-minute recording's middle, about half a
   frame at 30 fps (ADR 0034).
@@ -227,23 +238,28 @@ In rough order of value:
 2. The lens model's radius measured per recording at the seam, where far content's disparity
    must be zero (ADR 0023, ADR 0026): one measurement over a few frames at load, no reference
    needed; and a choice between the equidistant and the Mei shapes from a second reference.
-3. The bent seam in the player (ADR 0026), once measuring the disparity is ten times cheaper:
+3. The window crop applied on every camera, as telemetry-parser applies it, then the radial
+   scales measured again: the X5's 96 degrees (ADR 0023) were measured with its 1.2 % crop
+   unapplied, and the X6's radial scale of 1.008 matches its crop's ratio, 7744 to 7680. One
+   shared angle may then fit the ONE X2 too, which keeps 1.7 degrees of scale at the seam at 96
+   (ADR 0014, amended). It changes every recording's picture.
+4. The bent seam in the player (ADR 0026), once measuring the disparity is ten times cheaper:
    fewer sub-samples, a coarse-to-fine slide, a measurement every few frames.
-4. WebGPU external textures for the frame upload, once WebGPU video import is broad enough.
-5. Multi-segment recordings played as one.
-6. A reframed rendition: the normal view following a path of views over time, for a flat clip
+5. WebGPU external textures for the frame upload, once WebGPU video import is broad enough.
+6. Multi-segment recordings played as one.
+7. A reframed rendition: the normal view following a path of views over time, for a flat clip
    from a 360 recording (ADR 0045).
-7. `.insp` photos through the same stitcher.
-8. The decode pipeline in a worker, if main-thread scheduling ever shows in profiles (it did
+8. `.insp` photos through the same stitcher.
+9. The decode pipeline in a worker, if main-thread scheduling ever shows in profiles (it did
    not on an M4 Pro).
-9. For decoders that fall behind, decoding the base temporal layer alone, at half the frame
-   rate, if a slower picture is wanted over a waiting one: in the X5 5.7K60 recording and the
-   X4 Air recording examined, every other frame is a sub-layer non-reference picture (HEVC
-   `TSA_N`, temporal id 1) that nothing else refers to, so skipping those halves the decode load.
-   In the X5 8K30 recordings and the X6 recording examined, every frame is a reference.
-10. The gyro integrated after the first frame, in slices between frames: the raw lenses, the
+10. For decoders that fall behind, decoding the base temporal layer alone, at half the frame
+    rate, if a slower picture is wanted over a waiting one: in the X5 5.7K60 recording and the
+    X4 Air recording examined, every other frame is a sub-layer non-reference picture (HEVC
+    `TSA_N`, temporal id 1) that nothing else refers to, so skipping those halves the decode load.
+    In the X5 8K30 recordings and the X6 recording examined, every frame is a reference.
+11. The gyro integrated after the first frame, in slices between frames: the raw lenses, the
     default view, need no orientation, and the stitched views could wait for it.
-11. A quality that follows the device, if the page's choice may be overruled: `fast` when frames
+12. A quality that follows the device, if the page's choice may be overruled: `fast` when frames
     are presented late while decoded ones wait, which only the GPU explains. Both lens frames are uploaded whole at every frame (two
     3840-pixel squares at 8K, about 120 MB of texels), which a phone's memory bandwidth feels
     first.

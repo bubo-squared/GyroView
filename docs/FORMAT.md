@@ -123,8 +123,12 @@ record), 65 gyro config {1 accelerometer range g, 2 gyroscope range dps}, 79 fil
 (1 split files, 2 multi-track; provisional), 80 track order (provisional), 111 `offset_v6`
 (v6 calibration, 27 tokens a lens). The window crop
 (27: 1 sensor width, 2 sensor height, 3 crop width, 4 crop height, 5 offset x, 6 offset y;
-5376, 5376, 5312, 5312, 0, 0 on the X5; 7744, 7744, 7680, 7680, 0, 0 on the X6) is parsed and reported but not applied to the
-canvas-to-frame mapping: the frames show the whole calibration square (ADR 0014).
+5376, 5376, 5312, 5312, 0, 0 on the X5; 7744, 7744, 7680, 7680, 0, 0 on the X6) is parsed and
+reported, and applied to the canvas-to-frame mapping only where a lens frame is exactly the
+crop's size, stated against a sensor as wide as the calibration square at offset 0 (3040, 3040,
+2880, 2880, 0, 0 on the ONE X2 at 5.7K): there the frame shows its square cropped around the
+square's centre, unscaled (ADR 0014, amended). Every other frame shows the whole calibration
+square (ADR 0014).
 
 Each calibration string has an "original" copy beside it, the factory calibration where the
 string itself may already account for an accessory (insta360-rs): 17 for `offset`, 55 for

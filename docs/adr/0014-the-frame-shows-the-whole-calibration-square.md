@@ -1,6 +1,7 @@
 # ADR 0014: The encoded frame shows the whole calibration square
 
-Status: accepted (2026-09-25); supersedes the canvas-window decision of ADR 0008
+Status: accepted (2026-09-25); supersedes the canvas-window decision of ADR 0008; amended for
+frames the size of their crop (2026-12-03)
 
 ## Context
 
@@ -82,3 +83,64 @@ set for.
 
 The same circles put the lens's rim at least 101.6 degrees from its axis through the v6 profile
 at the measured radial scale (ADR 0023): the 100-degree field edge holds on the X6.
+
+## On the ONE X2 (2026-12-03)
+
+The ONE X2's window record reads 3040 x 3040 cropped to 2880 x 2880 at offset 0, and its 5.7K lens
+frames are 2880 pixels: the crop itself, unscaled, where every other camera seen encodes its frames
+smaller than its crop. Read as the whole square scaled down, each lens's picture was drawn about
+5.6 % too large, and far content met some 7 degrees apart at the seam.
+
+This is the recording whose window record differs from the X5's that the section above waited
+for, and it decides what the record's zero offsets mean: a crop centred in each lens's own square,
+`(side - crop) / 2` on every side, as telemetry-parser and insv-odometry read them. That takes up
+the centred window the alternatives above set aside. telemetry-parser applies it on every camera
+whose aspect matches, the X5 and the X6 included, and adds non-zero offsets to the centring.
+
+Here it applies only where the frame is exactly the crop's size and the record states the crop
+against a sensor as wide as the calibration square, at offset 0. That limit is deliberate, and it
+is the rule fitted to one camera's record that the alternatives warn against: on the X5 and the X6
+a centred crop differs from the whole square only by a scale, which their measured numbers already
+carry. ADR 0023's 96 degrees were measured on the X5 with its 1.2 % crop unapplied, and the X6's
+radial scale of 1.008 matches its crop's ratio, 7744 to 7680. Applying the crop on those cameras
+changes every recording's picture and means measuring those scales again, so it waits (ROADMAP).
+Of the recordings checked, the X5's committed ones and the local ones of every other camera
+(ADR 0031), only the ONE X2's frames are their crop's size.
+
+Evidence, on the one recording (ADR 0031). A scratch measurement draws each lens alone with the
+seam on the panorama's middle row and block-matches the two across 38 frames; the turn rate
+separates timing from geometry. The offset across the seam is decomposed by its azimuth around the
+seam ring into a constant (scale), a first harmonic (a tilt between the lenses) and a second (an
+elliptical error); the constant along the seam is a twist about the lens axis. Offsets are in
+degrees; across the seam, positive where lens 1 draws far content farther from lens 0's axis than
+lens 0 does, each lens's picture too small.
+
+| Reading of the crop                                            | Ring matched | Across: constant, 1st, 2nd           | Twist |
+| -------------------------------------------------------------- | ------------ | ------------------------------------ | ----- |
+| Both squares cropped around the canvas's centre, 102.5 degrees | half         | −2.4 to +1.9 on the half, elliptical | 0.5   |
+| The same, 5 % taller and 104.5 degrees                         | half         | flat on the half                     | 0.4   |
+| Each square around its own centre, 96 degrees (this amendment) | whole        | +1.7, 1.6, 0.1                       | 0.1   |
+| The same through `offset_v3`'s Mei model                       | whole        | −0.4, 2.2, 0.2                       | 0.1   |
+
+Cropped around the canvas's centre, each lens's principal point lies 80 pixels off; the seam's
+elliptical error and twist came from that, and a hand-set stretch and lens angle hid them on the
+half of the ring that could be measured. Read per lens, nothing is hand set. The legacy radius at
+the shared 96 degrees leaves +1.7, about a percent of radius: this lens wants about 97 degrees, as
+ADR 0023 found the X5's office recording (also 5.7K) to want, where the same measurement leaves
+about +2 at 96. The Mei model needs no factor at all.
+
+The image circle check of this ADR cannot weigh the ONE X2: walking in from its corners it stops
+sometimes at the faint ring around the lens image and sometimes at the image itself, and its
+fitted circles leave 16 to 31 pixels root-mean-square, against 3 to 4 on the X5.
+
+What stays open on the ONE X2:
+
+- The scale offset of about 1.7 degrees at the shared angle, with the crop on every camera
+  (ROADMAP).
+- A tilt between the lenses of about 1.6 degrees, the first harmonic above. About 1.4 of it
+  follows the calibration's yaw: read in the other sense, or turned a quarter turn per lens for
+  lenses mounted at 0 and 180 degrees rather than the X5's 90, it falls to about 0.9, and to 0.8
+  with no yaw and pitch at all (ADR 0025 measured the reading on lenses mounted at 90 degrees only).
+  One recording cannot tell those readings apart.
+- Modes below 5.7K, whose frames would be smaller than the crop: they are read as the whole square,
+  and none has been seen.

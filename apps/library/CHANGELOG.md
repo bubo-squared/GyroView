@@ -14,6 +14,15 @@ Fixed (ADR 0009):
   frame, the load no longer warns (`recording-degraded`) that the IMU frame has not been verified
   on a recording, and `off` and `follow` stand the picture as the camera was held (ADR 0038).
 
+Fixed (ADR 0014, amended):
+
+- A 5.7K Insta360 ONE X2 recording's lenses meet closer at the seam: each lens frame is read as
+  the info record's crop of its calibration square, unscaled, where it was read as the whole
+  square scaled down, which drew each lens's picture about 5.6 % too large. Far content met some
+  7 degrees apart; it now meets within about 3: what is left is a scale offset of about 1.7
+  degrees and a tilt between the lenses of about 1.6. No other camera seen encodes its frames at their crop's
+  size, so no other recording changes.
+
 Fixed (ADR 0034, amended):
 
 - An Insta360 ONE X2 recording's frames are timed by its video track: its exposure record stamps
